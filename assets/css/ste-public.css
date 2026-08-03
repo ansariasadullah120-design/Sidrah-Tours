@@ -162,3 +162,34 @@
 	border-radius: 8px 8px 0 0;
 	flex: 1;
 }
+
+.ste-document-form,
+.ste-document-list {
+	display: grid;
+	gap: 1rem;
+	margin-top: 1rem;
+}
+
+.ste-document-form label {
+	display: grid;
+	font-weight: 700;
+	gap: 0.4rem;
+}
+
+.ste-document-form input,
+.ste-document-form select {
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	padding: 0.7rem;
+}
+
+.ste-document-card {
+	align-items: center;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	display: flex;
+	gap: 1rem;
+	justify-content: space-between;
+	padding: 0.85rem;
+}

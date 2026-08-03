@@ -16,6 +16,7 @@ Sidrah Tours Enterprise is a WordPress plugin for an enterprise Hajj, Umrah, Vis
 - Customer shortcodes for package browsing, booking form, customer login and airline-style booking dashboard.
 - REST API endpoints for web, Android and iOS clients.
 - Mobile-first responsive CSS and guarded frontend JavaScript for booking submissions.
+- Secure customer document uploads for passport, visa copy, photo, Aadhaar, PAN, medical and vaccination files with download/status history.
 - WhatsApp webhook notification dispatch and admin notification settings.
 - Secure coding patterns including nonce verification, capability checks, sanitization, validation and escaping.
 
@@ -25,6 +26,7 @@ Sidrah Tours Enterprise is a WordPress plugin for an enterprise Hajj, Umrah, Vis
 - `[sidrah_booking_form]` - Booking form with ₹5000 deposit messaging.
 - `[sidrah_customer_login]` - Customer login form.
 - `[sidrah_customer_dashboard]` - Logged-in customer booking tracking.
+- `[sidrah_document_upload]` - Logged-in customer document upload form.
 
 ## REST API
 
@@ -33,6 +35,8 @@ Sidrah Tours Enterprise is a WordPress plugin for an enterprise Hajj, Umrah, Vis
 - `GET /wp-json/sidrah-tours/v1/bookings/me` - List current customer bookings.
 - `GET /wp-json/sidrah-tours/v1/dashboard` - Admin dashboard stats for mobile/admin apps.
 - `GET /wp-json/sidrah-tours/v1/customers?search=` - Admin CRM search for mobile/admin apps.
+- `POST /wp-json/sidrah-tours/v1/payments/razorpay-order` - Create a Razorpay deposit order for a customer booking.
+- `GET /wp-json/sidrah-tours/v1/documents/me` - List the logged-in customer document records.
 
 ## Database tables
 

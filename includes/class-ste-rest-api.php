@@ -68,6 +68,26 @@ class STE_REST_API {
 				'permission_callback' => array( __CLASS__, 'can_manage' ),
 			)
 		);
+
+		register_rest_route(
+			'sidrah-tours/v1',
+			'/payments/razorpay-order',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'create_razorpay_order' ),
+				'permission_callback' => 'is_user_logged_in',
+			)
+		);
+
+		register_rest_route(
+			'sidrah-tours/v1',
+			'/documents/me',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_my_documents' ),
+				'permission_callback' => 'is_user_logged_in',
+			)
+		);
 	}
 
 	/** Returns published packages. */
@@ -138,6 +158,28 @@ class STE_REST_API {
 	public static function get_customers( WP_REST_Request $request ) {
 		$term = $request->get_param( 'search' );
 		return rest_ensure_response( STE_Customers::search( $term ? $term : '', 50 ) );
+	}
+
+
+	/** Creates a Razorpay order for a booking deposit. */
+	public static function create_razorpay_order( WP_REST_Request $request ) {
+		$booking_id = absint( $request->get_param( 'booking_id' ) );
+		if ( ! $booking_id || (int) get_post_field( 'post_author', $booking_id ) !== get_current_user_id() ) {
+			return new WP_Error( 'ste_forbidden_booking', __( 'You cannot pay for this booking.', 'sidrah-tours-enterprise' ), array( 'status' => 403 ) );
+		}
+
+		$order = STE_Payments::create_razorpay_order( $booking_id, STE_Bookings::DEPOSIT_AMOUNT );
+		if ( is_wp_error( $order ) ) {
+			return $order;
+		}
+
+		STE_Payments::create_payment_record( $booking_id, STE_Bookings::DEPOSIT_AMOUNT, 'pending' );
+		return rest_ensure_response( $order );
+	}
+
+	/** Returns current customer documents. */
+	public static function get_my_documents() {
+		return rest_ensure_response( STE_Documents::get_user_documents( get_current_user_id() ) );
 	}
 
 	/** Admin REST permission. */

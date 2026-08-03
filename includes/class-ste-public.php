@@ -18,6 +18,7 @@ class STE_Public {
 		add_shortcode( 'sidrah_booking_form', array( $this, 'render_booking_form_shortcode' ) );
 		add_shortcode( 'sidrah_customer_dashboard', array( $this, 'render_customer_dashboard_shortcode' ) );
 		add_shortcode( 'sidrah_customer_login', array( $this, 'render_customer_login_shortcode' ) );
+		add_shortcode( 'sidrah_document_upload', array( $this, 'render_document_upload_shortcode' ) );
 	}
 
 	/** Renders published tour packages. */
@@ -86,13 +87,48 @@ class STE_Public {
 		<?php if ( $query->have_posts() ) : ?>
 			<div class="ste-booking-list">
 			<?php while ( $query->have_posts() ) : $query->the_post(); $booking_id = get_the_ID(); $payment_url = STE_Bookings::get_razorpay_payment_url( $booking_id ); ?>
-				<div class="ste-booking-card"><h3><?php echo esc_html( get_the_title( (int) get_post_meta( $booking_id, '_ste_package_id', true ) ) ); ?></h3><p><?php esc_html_e( 'Status:', 'sidrah-tours-enterprise' ); ?> <strong><?php echo esc_html( get_post_meta( $booking_id, '_ste_booking_status', true ) ); ?></strong></p><p><?php esc_html_e( 'Paid:', 'sidrah-tours-enterprise' ); ?> ₹<?php echo esc_html( get_post_meta( $booking_id, '_ste_amount_paid', true ) ); ?> / ₹<?php echo esc_html( get_post_meta( $booking_id, '_ste_total_amount', true ) ); ?></p><?php if ( $payment_url ) : ?><a class="ste-button" href="<?php echo esc_url( $payment_url ); ?>"><?php esc_html_e( 'Pay ₹5000 Deposit', 'sidrah-tours-enterprise' ); ?></a><?php endif; ?></div>
+				<div class="ste-booking-card"><h3><?php echo esc_html( get_the_title( (int) get_post_meta( $booking_id, '_ste_package_id', true ) ) ); ?></h3><p><?php esc_html_e( 'Status:', 'sidrah-tours-enterprise' ); ?> <strong><?php echo esc_html( get_post_meta( $booking_id, '_ste_booking_status', true ) ); ?></strong></p><p><?php esc_html_e( 'Paid:', 'sidrah-tours-enterprise' ); ?> ₹<?php echo esc_html( get_post_meta( $booking_id, '_ste_amount_paid', true ) ); ?> / ₹<?php echo esc_html( get_post_meta( $booking_id, '_ste_total_amount', true ) ); ?></p><?php if ( $payment_url ) : ?><button class="ste-button ste-razorpay-button" data-booking-id="<?php echo esc_attr( $booking_id ); ?>" type="button"><?php esc_html_e( 'Pay ₹5000 Deposit', 'sidrah-tours-enterprise' ); ?></button><?php endif; ?></div>
 			<?php endwhile; ?>
 			</div>
 		<?php else : ?><p><?php esc_html_e( 'You do not have any bookings yet.', 'sidrah-tours-enterprise' ); ?></p><?php endif; wp_reset_postdata(); ?>
-		</div>
+		<h3><?php esc_html_e( 'Documents', 'sidrah-tours-enterprise' ); ?></h3><?php echo $this->render_document_upload_shortcode(); $this->render_document_history(); ?></div>
 		<?php
 		return ob_get_clean();
+	}
+
+	/** Renders a secure customer document upload form. */
+	public function render_document_upload_shortcode( $atts = array() ) {
+		if ( ! is_user_logged_in() ) {
+			return $this->render_customer_login_shortcode();
+		}
+
+		$atts       = shortcode_atts( array( 'booking_id' => 0 ), $atts, 'sidrah_document_upload' );
+		$booking_id = absint( $atts['booking_id'] );
+
+		ob_start();
+		$this->render_notice_messages();
+		include STE_PLUGIN_PATH . 'templates/public/document-upload.php';
+		return ob_get_clean();
+	}
+
+	/** Renders uploaded document history for the current customer. */
+	private function render_document_history() {
+		$documents = STE_Documents::get_user_documents( get_current_user_id() );
+		if ( empty( $documents ) ) {
+			echo '<p>' . esc_html__( 'No documents uploaded yet.', 'sidrah-tours-enterprise' ) . '</p>';
+			return;
+		}
+
+		echo '<div class="ste-document-list">';
+		foreach ( $documents as $document ) {
+			$url = $document->attachment_id ? wp_get_attachment_url( $document->attachment_id ) : '';
+			echo '<div class="ste-document-card"><strong>' . esc_html( ucwords( str_replace( '_', ' ', $document->document_type ) ) ) . '</strong><span>' . esc_html( $document->status ) . '</span>';
+			if ( $url ) {
+				echo '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Download', 'sidrah-tours-enterprise' ) . '</a>';
+			}
+			echo '</div>';
+		}
+		echo '</div>';
 	}
 
 	/** Renders login form. */
@@ -107,6 +143,9 @@ class STE_Public {
 	private function render_notice_messages() {
 		if ( isset( $_GET['ste_booking'] ) ) {
 			echo '<p class="ste-success">' . esc_html__( 'Booking created successfully. Please check your dashboard for deposit and installment tracking.', 'sidrah-tours-enterprise' ) . '</p>';
+		}
+		if ( isset( $_GET['ste_document'] ) ) {
+			echo '<p class="ste-success">' . esc_html__( 'Document uploaded successfully and is pending verification.', 'sidrah-tours-enterprise' ) . '</p>';
 		}
 		if ( isset( $_GET['ste_error'] ) ) {
 			echo '<p class="ste-error">' . esc_html( sanitize_text_field( wp_unslash( $_GET['ste_error'] ) ) ) . '</p>';
