@@ -121,3 +121,44 @@
 		padding: 1rem;
 	}
 }
+
+.ste-admin-grid {
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	margin-top: 1rem;
+}
+
+.ste-panel,
+.ste-dashboard-card {
+	background: linear-gradient(180deg, #fff, #f8fafc);
+	border: 1px solid #dbe3ef;
+	border-radius: 14px;
+	box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+	padding: 1rem;
+}
+
+.ste-dashboard-cards {
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.ste-dashboard-card h2 {
+	color: #0f766e;
+	font-size: 1.8rem;
+	margin: 0;
+}
+
+.ste-chart-bars {
+	align-items: end;
+	display: flex;
+	gap: 0.5rem;
+	height: 120px;
+}
+
+.ste-chart-bars span {
+	background: linear-gradient(180deg, #14b8a6, #0f766e);
+	border-radius: 8px 8px 0 0;
+	flex: 1;
+}

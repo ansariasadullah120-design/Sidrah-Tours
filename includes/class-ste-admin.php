@@ -1,86 +1,20 @@
 <?php
-/**
- * Admin functionality for Sidrah Tours Enterprise.
- *
- * @package Sidrah_Tours_Enterprise
- */
-
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
-
-/**
- * Admin dashboard, settings, and menu registration.
- */
+/** Admin functionality for Sidrah Tours Enterprise. */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
 class STE_Admin {
-
-	/** Registers admin hooks. */
-	public function __construct() {
-		add_action( 'admin_menu', array( $this, 'menu' ) );
-		add_action( 'admin_init', array( $this, 'register_settings' ) );
-	}
-
-	/** Adds the main admin menu page. */
+	public function __construct() { add_action( 'admin_menu', array( $this, 'menu' ) ); }
 	public function menu() {
 		add_menu_page( __( 'Sidrah Tours', 'sidrah-tours-enterprise' ), __( 'Sidrah Tours', 'sidrah-tours-enterprise' ), 'manage_options', 'sidrah-tours', array( $this, 'dashboard' ), 'dashicons-airplane', 25 );
-		add_submenu_page( 'sidrah-tours', __( 'Settings', 'sidrah-tours-enterprise' ), __( 'Settings', 'sidrah-tours-enterprise' ), 'manage_options', 'sidrah-tours-settings', array( $this, 'settings_page' ) );
+		$pages = array( 'customers' => __( 'Customers', 'sidrah-tours-enterprise' ), 'reports' => __( 'Reports', 'sidrah-tours-enterprise' ), 'settings' => __( 'Settings', 'sidrah-tours-enterprise' ) );
+		foreach ( $pages as $slug => $label ) { add_submenu_page( 'sidrah-tours', $label, $label, 'manage_options', 'sidrah-tours-' . $slug, array( $this, $slug . '_page' ) ); }
 	}
-
-	/** Registers gateway and notification settings. */
-	public function register_settings() {
-		register_setting( 'ste_settings', 'ste_razorpay_key_id', array( 'sanitize_callback' => 'sanitize_text_field' ) );
-		register_setting( 'ste_settings', 'ste_razorpay_key_secret', array( 'sanitize_callback' => 'sanitize_text_field' ) );
-		register_setting( 'ste_settings', 'ste_whatsapp_webhook_url', array( 'sanitize_callback' => 'esc_url_raw' ) );
-		register_setting( 'ste_settings', 'ste_notification_phone', array( 'sanitize_callback' => 'sanitize_text_field' ) );
-	}
-
-	/** Renders the admin dashboard. */
-	public function dashboard() {
-		$stats = array(
-			'packages'  => wp_count_posts( 'ste_tour' ),
-			'bookings'  => wp_count_posts( 'ste_booking' ),
-			'visas'     => wp_count_posts( 'ste_visa' ),
-			'flights'   => wp_count_posts( 'ste_flight' ),
-			'hotels'    => wp_count_posts( 'ste_hotel' ),
-			'transport' => wp_count_posts( 'ste_transport' ),
-		);
-		?>
-		<div class="wrap ste-admin-dashboard">
-			<h1><?php esc_html_e( 'Sidrah Tours Enterprise', 'sidrah-tours-enterprise' ); ?></h1>
-			<p><?php esc_html_e( 'Manage Hajj and Umrah packages, bookings, deposits, installments, visas, flights, hotels, transport, customers, and notifications.', 'sidrah-tours-enterprise' ); ?></p>
-			<div class="ste-dashboard-cards">
-				<?php foreach ( $stats as $label => $count ) : ?>
-					<div class="ste-dashboard-card">
-						<h2><?php echo esc_html( isset( $count->publish ) ? (int) $count->publish : 0 ); ?></h2>
-						<p><?php echo esc_html( ucwords( $label ) ); ?></p>
-					</div>
-				<?php endforeach; ?>
-			</div>
-			<p>
-				<a class="button button-primary" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ste_tour' ) ); ?>"><?php esc_html_e( 'Add Package', 'sidrah-tours-enterprise' ); ?></a>
-				<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=ste_booking' ) ); ?>"><?php esc_html_e( 'Manage Bookings', 'sidrah-tours-enterprise' ); ?></a>
-				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=sidrah-tours-settings' ) ); ?>"><?php esc_html_e( 'Gateway Settings', 'sidrah-tours-enterprise' ); ?></a>
-			</p>
-		</div>
-		<?php
-	}
-
-	/** Renders settings page. */
-	public function settings_page() {
-		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'Sidrah Tours Settings', 'sidrah-tours-enterprise' ); ?></h1>
-			<form method="post" action="options.php">
-				<?php settings_fields( 'ste_settings' ); ?>
-				<table class="form-table" role="presentation">
-					<tr><th scope="row"><label for="ste_razorpay_key_id"><?php esc_html_e( 'Razorpay Key ID', 'sidrah-tours-enterprise' ); ?></label></th><td><input class="regular-text" id="ste_razorpay_key_id" name="ste_razorpay_key_id" value="<?php echo esc_attr( get_option( 'ste_razorpay_key_id', '' ) ); ?>" /></td></tr>
-					<tr><th scope="row"><label for="ste_razorpay_key_secret"><?php esc_html_e( 'Razorpay Key Secret', 'sidrah-tours-enterprise' ); ?></label></th><td><input class="regular-text" type="password" id="ste_razorpay_key_secret" name="ste_razorpay_key_secret" value="<?php echo esc_attr( get_option( 'ste_razorpay_key_secret', '' ) ); ?>" /></td></tr>
-					<tr><th scope="row"><label for="ste_whatsapp_webhook_url"><?php esc_html_e( 'WhatsApp Webhook URL', 'sidrah-tours-enterprise' ); ?></label></th><td><input class="regular-text" type="url" id="ste_whatsapp_webhook_url" name="ste_whatsapp_webhook_url" value="<?php echo esc_url( get_option( 'ste_whatsapp_webhook_url', '' ) ); ?>" /></td></tr>
-					<tr><th scope="row"><label for="ste_notification_phone"><?php esc_html_e( 'Admin WhatsApp Number', 'sidrah-tours-enterprise' ); ?></label></th><td><input class="regular-text" id="ste_notification_phone" name="ste_notification_phone" value="<?php echo esc_attr( get_option( 'ste_notification_phone', '' ) ); ?>" /></td></tr>
-				</table>
-				<?php submit_button(); ?>
-			</form>
-		</div>
-		<?php
-	}
+	public function dashboard() { STE_Security::require_capability(); $stats = STE_Reports::stats(); $customers = STE_Customers::search( isset( $_GET['s'] ) ? STE_Security::clean_text( $_GET['s'] ) : '', 5 ); $payments = STE_Reports::latest_payments( 5 ); ?>
+		<div class="wrap ste-admin-dashboard"><h1><?php esc_html_e( 'Sidrah Tours Enterprise Control Center', 'sidrah-tours-enterprise' ); ?></h1><p><?php esc_html_e( 'Executive command center for bookings, revenue, payments, installments, operations, and customer service.', 'sidrah-tours-enterprise' ); ?></p>
+		<div class="ste-dashboard-cards"><div class="ste-dashboard-card"><h2><?php echo esc_html( ste_format_money( $stats['revenue'] ) ); ?></h2><p><?php esc_html_e( 'Revenue', 'sidrah-tours-enterprise' ); ?></p></div><div class="ste-dashboard-card"><h2><?php echo esc_html( $stats['pending_payments'] ); ?></h2><p><?php esc_html_e( 'Pending Payments', 'sidrah-tours-enterprise' ); ?></p></div><div class="ste-dashboard-card"><h2><?php echo esc_html( $stats['pending_installments'] ); ?></h2><p><?php esc_html_e( 'Pending Installments', 'sidrah-tours-enterprise' ); ?></p></div><div class="ste-dashboard-card"><h2><?php echo esc_html( $stats['upcoming_travel'] ); ?></h2><p><?php esc_html_e( 'Upcoming Travel', 'sidrah-tours-enterprise' ); ?></p></div></div>
+		<div class="ste-admin-grid"><section class="ste-panel"><h2><?php esc_html_e( 'Quick Actions', 'sidrah-tours-enterprise' ); ?></h2><p><a class="button button-primary" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ste_tour' ) ); ?>"><?php esc_html_e( 'Add Package', 'sidrah-tours-enterprise' ); ?></a> <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=ste_booking' ) ); ?>"><?php esc_html_e( 'Bookings', 'sidrah-tours-enterprise' ); ?></a> <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=sidrah-tours-reports' ) ); ?>"><?php esc_html_e( 'Reports', 'sidrah-tours-enterprise' ); ?></a></p></section><section class="ste-panel"><h2><?php esc_html_e( 'Latest Customers', 'sidrah-tours-enterprise' ); ?></h2><?php $this->render_customers_table( $customers ); ?></section><section class="ste-panel"><h2><?php esc_html_e( 'Latest Payments', 'sidrah-tours-enterprise' ); ?></h2><?php $this->render_payments_table( $payments ); ?></section><section class="ste-panel"><h2><?php esc_html_e( 'Charts & Notifications', 'sidrah-tours-enterprise' ); ?></h2><div class="ste-chart-bars"><span style="height:70%"></span><span style="height:45%"></span><span style="height:85%"></span><span style="height:55%"></span></div><p><?php esc_html_e( 'Use reports for revenue, pending payment, installment, upcoming tour, booking, and customer exports.', 'sidrah-tours-enterprise' ); ?></p></section></div></div><?php }
+	public function customers_page() { STE_Security::require_capability(); $term = isset( $_GET['s'] ) ? STE_Security::clean_text( $_GET['s'] ) : ''; $customers = STE_Customers::search( $term, 50 ); ?><div class="wrap"><h1><?php esc_html_e( 'Customer CRM', 'sidrah-tours-enterprise' ); ?></h1><form method="get"><input type="hidden" name="page" value="sidrah-tours-customers" /><input class="regular-text" name="s" value="<?php echo esc_attr( $term ); ?>" placeholder="<?php esc_attr_e( 'Search customers, phone, email, ID', 'sidrah-tours-enterprise' ); ?>" /> <?php submit_button( __( 'Search', 'sidrah-tours-enterprise' ), 'secondary', '', false ); ?></form><?php $this->render_customers_table( $customers ); ?></div><?php }
+	public function reports_page() { STE_Security::require_capability(); $stats = STE_Reports::stats(); ?><div class="wrap"><h1><?php esc_html_e( 'Enterprise Reports', 'sidrah-tours-enterprise' ); ?></h1><div class="ste-dashboard-cards"><div class="ste-dashboard-card"><h2><?php echo esc_html( ste_format_money( $stats['revenue'] ) ); ?></h2><p><?php esc_html_e( 'Revenue Report', 'sidrah-tours-enterprise' ); ?></p></div><div class="ste-dashboard-card"><h2><?php echo esc_html( $stats['pending_payments'] ); ?></h2><p><?php esc_html_e( 'Pending Payments', 'sidrah-tours-enterprise' ); ?></p></div><div class="ste-dashboard-card"><h2><?php echo esc_html( $stats['pending_installments'] ); ?></h2><p><?php esc_html_e( 'Installments', 'sidrah-tours-enterprise' ); ?></p></div><div class="ste-dashboard-card"><h2><?php echo esc_html( $stats['upcoming_travel'] ); ?></h2><p><?php esc_html_e( 'Upcoming Tours', 'sidrah-tours-enterprise' ); ?></p></div></div><p><a class="button" href="<?php echo esc_url( add_query_arg( array( 'ste_export' => 'csv', '_wpnonce' => wp_create_nonce( 'ste_export_reports' ) ) ) ); ?>"><?php esc_html_e( 'Export Excel CSV', 'sidrah-tours-enterprise' ); ?></a> <a class="button" href="<?php echo esc_url( add_query_arg( array( 'ste_export' => 'pdf', '_wpnonce' => wp_create_nonce( 'ste_export_reports' ) ) ) ); ?>"><?php esc_html_e( 'Export PDF', 'sidrah-tours-enterprise' ); ?></a></p></div><?php }
+	public function settings_page() { STE_Security::require_capability(); ?><div class="wrap"><h1><?php esc_html_e( 'Sidrah Tours Settings', 'sidrah-tours-enterprise' ); ?></h1><form method="post" action="options.php"><?php settings_fields( 'ste_settings' ); ?><table class="form-table" role="presentation"><tr><th><label for="ste_currency"><?php esc_html_e( 'Currency', 'sidrah-tours-enterprise' ); ?></label></th><td><input id="ste_currency" name="ste_currency" value="<?php echo esc_attr( STE_Settings::get_currency() ); ?>" /></td></tr><tr><th><label for="ste_opening_offer_date"><?php esc_html_e( 'Opening Offer Date', 'sidrah-tours-enterprise' ); ?></label></th><td><input type="date" id="ste_opening_offer_date" name="ste_opening_offer_date" value="<?php echo esc_attr( STE_Settings::get_offer_date() ); ?>" /></td></tr><tr><th><label for="ste_razorpay_key_id"><?php esc_html_e( 'Razorpay Key ID', 'sidrah-tours-enterprise' ); ?></label></th><td><input class="regular-text" id="ste_razorpay_key_id" name="ste_razorpay_key_id" value="<?php echo esc_attr( get_option( 'ste_razorpay_key_id', '' ) ); ?>" /></td></tr><tr><th><label for="ste_razorpay_key_secret"><?php esc_html_e( 'Razorpay Key Secret', 'sidrah-tours-enterprise' ); ?></label></th><td><input class="regular-text" type="password" id="ste_razorpay_key_secret" name="ste_razorpay_key_secret" value="<?php echo esc_attr( get_option( 'ste_razorpay_key_secret', '' ) ); ?>" /></td></tr><tr><th><label for="ste_whatsapp_webhook_url"><?php esc_html_e( 'WhatsApp Webhook URL', 'sidrah-tours-enterprise' ); ?></label></th><td><input class="regular-text" type="url" id="ste_whatsapp_webhook_url" name="ste_whatsapp_webhook_url" value="<?php echo esc_url( get_option( 'ste_whatsapp_webhook_url', '' ) ); ?>" /></td></tr><tr><th><label for="ste_notification_phone"><?php esc_html_e( 'Admin WhatsApp Number', 'sidrah-tours-enterprise' ); ?></label></th><td><input class="regular-text" id="ste_notification_phone" name="ste_notification_phone" value="<?php echo esc_attr( get_option( 'ste_notification_phone', '' ) ); ?>" /></td></tr></table><?php submit_button(); ?></form></div><?php }
+	private function render_customers_table( $customers ) { echo '<table class="widefat striped"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th></tr></thead><tbody>'; if ( $customers ) { foreach ( $customers as $customer ) { echo '<tr><td>' . esc_html( $customer->customer_uid ) . '</td><td>' . esc_html( $customer->full_name ) . '</td><td>' . esc_html( $customer->email ) . '</td><td>' . esc_html( $customer->phone ) . '</td></tr>'; } } else { echo '<tr><td colspan="4">' . esc_html__( 'No customers found.', 'sidrah-tours-enterprise' ) . '</td></tr>'; } echo '</tbody></table>'; }
+	private function render_payments_table( $payments ) { echo '<table class="widefat striped"><thead><tr><th>ID</th><th>Booking</th><th>Amount</th><th>Status</th></tr></thead><tbody>'; if ( $payments ) { foreach ( $payments as $payment ) { echo '<tr><td>' . esc_html( $payment->payment_uid ) . '</td><td>' . esc_html( $payment->booking_id ) . '</td><td>' . esc_html( ste_format_money( $payment->amount ) ) . '</td><td>' . esc_html( $payment->status ) . '</td></tr>'; } } else { echo '<tr><td colspan="4">' . esc_html__( 'No payments found.', 'sidrah-tours-enterprise' ) . '</td></tr>'; } echo '</tbody></table>'; }
 }

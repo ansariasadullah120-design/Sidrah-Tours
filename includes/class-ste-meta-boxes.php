@@ -83,6 +83,13 @@ class STE_Meta_Boxes {
 			'_ste_flight'         => __( 'Flight', 'sidrah-tours-enterprise' ),
 			'_ste_transport'      => __( 'Transport', 'sidrah-tours-enterprise' ),
 			'_ste_visa_notes'     => __( 'Visa Notes', 'sidrah-tours-enterprise' ),
+			'_ste_single_price'   => __( 'Single Occupancy Price', 'sidrah-tours-enterprise' ),
+			'_ste_double_price'   => __( 'Double Occupancy Price', 'sidrah-tours-enterprise' ),
+			'_ste_triple_price'   => __( 'Triple Occupancy Price', 'sidrah-tours-enterprise' ),
+			'_ste_quad_price'     => __( 'Quad Occupancy Price', 'sidrah-tours-enterprise' ),
+			'_ste_meals'          => __( 'Meals', 'sidrah-tours-enterprise' ),
+			'_ste_haram_distance' => __( 'Distance from Haram', 'sidrah-tours-enterprise' ),
+			'_ste_gallery_ids'    => __( 'Gallery Attachment IDs', 'sidrah-tours-enterprise' ),
 		);
 	}
 
@@ -94,7 +101,13 @@ class STE_Meta_Boxes {
 			'_ste_customer_email' => __( 'Customer Email', 'sidrah-tours-enterprise' ),
 			'_ste_customer_phone' => __( 'Customer Phone', 'sidrah-tours-enterprise' ),
 			'_ste_total_amount'   => __( 'Total Amount', 'sidrah-tours-enterprise' ),
-			'_ste_amount_paid'    => __( 'Amount Paid', 'sidrah-tours-enterprise' ),
+			'_ste_amount_paid'      => __( 'Amount Paid', 'sidrah-tours-enterprise' ),
+			'_ste_visa_status'      => __( 'Visa Status', 'sidrah-tours-enterprise' ),
+			'_ste_flight_status'    => __( 'Flight Status', 'sidrah-tours-enterprise' ),
+			'_ste_hotel_status'     => __( 'Hotel Status', 'sidrah-tours-enterprise' ),
+			'_ste_transport_status' => __( 'Transport Status', 'sidrah-tours-enterprise' ),
+			'_ste_gift_status'      => __( 'Gift Status', 'sidrah-tours-enterprise' ),
+			'_ste_document_status'  => __( 'Document Status', 'sidrah-tours-enterprise' ),
 		);
 	}
 }

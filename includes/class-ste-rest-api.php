@@ -48,6 +48,26 @@ class STE_REST_API {
 				'permission_callback' => 'is_user_logged_in',
 			)
 		);
+
+		register_rest_route(
+			'sidrah-tours/v1',
+			'/dashboard',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_dashboard' ),
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+			)
+		);
+
+		register_rest_route(
+			'sidrah-tours/v1',
+			'/customers',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_customers' ),
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+			)
+		);
 	}
 
 	/** Returns published packages. */
@@ -107,6 +127,22 @@ class STE_REST_API {
 		}
 
 		return rest_ensure_response( $bookings );
+	}
+
+	/** Returns admin dashboard statistics for apps. */
+	public static function get_dashboard() {
+		return rest_ensure_response( STE_Reports::stats() );
+	}
+
+	/** Returns CRM customers for admin apps. */
+	public static function get_customers( WP_REST_Request $request ) {
+		$term = $request->get_param( 'search' );
+		return rest_ensure_response( STE_Customers::search( $term ? $term : '', 50 ) );
+	}
+
+	/** Admin REST permission. */
+	public static function can_manage() {
+		return current_user_can( 'manage_options' );
 	}
 
 	/** Allows logged-in users or valid nonce requests to create bookings. */

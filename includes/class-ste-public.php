@@ -14,16 +14,10 @@ class STE_Public {
 
 	/** Registers public hooks. */
 	public function __construct() {
-		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_shortcode( 'sidrah_tours', array( $this, 'render_tours_shortcode' ) );
 		add_shortcode( 'sidrah_booking_form', array( $this, 'render_booking_form_shortcode' ) );
 		add_shortcode( 'sidrah_customer_dashboard', array( $this, 'render_customer_dashboard_shortcode' ) );
 		add_shortcode( 'sidrah_customer_login', array( $this, 'render_customer_login_shortcode' ) );
-	}
-
-	/** Enqueues frontend styles. */
-	public function enqueue_assets() {
-		wp_enqueue_style( 'ste-public', STE_PLUGIN_URL . 'assets/css/ste-public.css', array(), STE_VERSION );
 	}
 
 	/** Renders published tour packages. */
